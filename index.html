@@ -133,7 +133,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
       <span class="right"><button class="ghost quiet" id="link" type="button">复制仓库链接 Copy crew link</button> <button class="ghost quiet" id="clear" type="button">清空 Clear all</button></span>
     </div>
     <p class="tip" id="linkmsg" hidden></p>
-    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>Tip: copy three columns from a spreadsheet (customer, invoice, boxes) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.</p>
+    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>Start typing a customer and pick the name from the list. Tip: copy three columns from a spreadsheet (customer, invoice, boxes) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.</p>
   </div>
 
   <div class="sub"><h2>Preview</h2><div id="count"></div></div>
@@ -165,11 +165,28 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
   var LINK = null;
   function b64d(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var bin = atob(t), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new TextDecoder().decode(a); }
   function b64e(t) { var a = new TextEncoder().encode(t), bin = ''; for (var i = 0; i < a.length; i++) bin += String.fromCharCode(a[i]); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  /* customer names for autosuggest: kept only in this browser, set by a names link (#names=<base64url JSON list>), never stored in the page itself */
+  var NKEY = 'ok-box-labels-names', NAMES_SAVED = 0;
+  function getNames() { try { var v = JSON.parse(localStorage.getItem(NKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function addNames(list, replace) {
+    var seen = {}, out = [];
+    (replace ? [] : getNames()).concat(list).forEach(function (s) { s = String(s || '').trim(); var k = s.toLowerCase(); if (s && !seen[k]) { seen[k] = 1; out.push(s); } });
+    out.sort(function (a, b) { return a.localeCompare(b); });
+    try { localStorage.setItem(NKEY, JSON.stringify(out)); } catch (e) {}
+    return out.length;
+  }
+  (function namesLink() {
+    var h = location.hash.replace(/^#/, ''); if (h.indexOf('names=') < 0) return;
+    var rest = [];
+    h.split('&').forEach(function (kv) { if (kv.indexOf('names=') === 0) { try { var v = JSON.parse(b64d(decodeURIComponent(kv.slice(6)))); if (Array.isArray(v)) NAMES_SAVED = addNames(v, true); } catch (e) {} } else if (kv) rest.push(kv); });
+    try { history.replaceState(null, '', location.href.split('#')[0] + (rest.length ? '#' + rest.join('&') : '')); } catch (e) {}
+  })();
+
   function fromHash() {
     var h = location.hash.replace(/^#/, ''); if (!h) return null;
     var p = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     if (!p.o) return null;
-    try { var v = JSON.parse(b64d(p.o)); if (!Array.isArray(v) || !v.length) return null;
+    try { var v = JSON.parse(b64d(p.o)); if (!Array.isArray(v) || !v.length) return null; addNames(v.map(function (r) { return r.c; }));
       LINK = { key: 'ok-box-labels-link:' + p.o.slice(0, 40) + p.o.length, date: p.d || '' };
       return v.map(function (r) { var d = cleanD(r.d); return { c: String(r.c || ''), f: String(r.f || ''), n: clamp(r.n), d: d, o: hasD(d), s: null }; });
     } catch (e) { return null; }
@@ -261,7 +278,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     $lines.textContent = '';
     rows.forEach(function (r, i) {
       var line = el('div', 'line');
-      var c = el('input'); c.type = 'text'; c.value = r.c; c.placeholder = '客户 Customer'; c.autocomplete = 'off'; c.setAttribute('aria-label', 'Customer, line ' + (i + 1));
+      var c = el('input'); c.type = 'text'; c.value = r.c; c.placeholder = '客户 Customer'; c.autocomplete = 'off'; c.setAttribute('list', 'custnames'); c.setAttribute('aria-label', 'Customer, line ' + (i + 1));
       c.addEventListener('input', function () { r.c = c.value; preview(); });
       c.addEventListener('paste', function (ev) { pasteInto(ev, i); });
       var f = el('input'); f.type = 'text'; f.value = r.f; f.placeholder = '发票 Invoice #'; f.inputMode = 'numeric'; f.autocomplete = 'off'; f.setAttribute('aria-label', 'Invoice, line ' + (i + 1));
@@ -328,6 +345,11 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     msg.textContent = url;
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { msg.textContent = 'Copied. Paste it in the Warehouse chat: ' + url; }, function () {});
   });
+
+  var dl = document.createElement('datalist'); dl.id = 'custnames';
+  getNames().forEach(function (s) { var o = document.createElement('option'); o.value = s; dl.appendChild(o); });
+  document.body.appendChild(dl);
+  if (NAMES_SAVED) { var nm = document.getElementById('linkmsg'); nm.hidden = false; nm.textContent = '已保存 ' + NAMES_SAVED + ' 个客户名。Saved ' + NAMES_SAVED + ' customer names for quick entry.'; }
 
   form(); preview();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
