@@ -50,6 +50,10 @@ button,input{font:inherit;color:inherit}
 .bulk input{width:52px;min-height:30px;border:1px solid var(--line);border-radius:4px;background:#fff;text-align:center;font-weight:500}
 .rtf{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .line .rtf input[type=text]{width:104px;min-height:40px;padding:4px 10px;font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.trf{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.trf label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.trf input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink)}
+.line .trf input[type=text]{width:90px;min-height:36px;padding:4px 10px;font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink)}
 .more{border:0;background:none;color:var(--soft);font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
 .more:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .det{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;background:#f6f2ea;border:1px solid var(--line);border-radius:4px;padding:10px}
@@ -109,6 +113,12 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
 .lb-x{border-top:0.6pt solid #000;margin-top:0.06in;padding-top:0.05in;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.025in 0.07in;font-size:7.6pt;line-height:1.1}
 .lb-x .k{font-size:6pt;letter-spacing:0.14em;padding-top:0.012in}
 .lb-x .v{overflow-wrap:anywhere}
+/* truffle box: last sticker of the order only, ordered grams plus a line to write the weighed grams */
+.lb-tr{flex:none;border:1pt solid #000;margin-top:0.06in;padding:0.05in 0.07in 0.06in;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.04in 0.07in;align-items:end;line-height:1.1}
+.lb-tr .k{font-size:6.5pt;letter-spacing:0.14em;padding-bottom:0.02in}
+.lb-tr .v{font-size:11pt;overflow-wrap:anywhere}
+.lb-tr .wl{display:flex;align-items:flex-end;gap:0.03in;font-size:8pt;font-weight:400}
+.lb-tr .w{flex:1;border-bottom:0.8pt solid #000;height:0.24in}
 .lb-foot{grid-row:2;grid-column:1 / -1;border-top:0.6pt solid #000;margin-top:0.08in;padding-top:0.05in;font-size:6.2pt;font-weight:400;letter-spacing:0;text-align:center;white-space:nowrap}
 .lb-foot b{font-weight:700}
 
@@ -141,7 +151,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
       <span class="right"><button class="ghost quiet" id="link" type="button">复制仓库链接 Copy crew link</button> <button class="ghost quiet" id="clear" type="button">清空 Clear all</button></span>
     </div>
     <p class="tip" id="linkmsg" hidden></p>
-    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在标志上方。Route: type the stop (for example J9 or Josh 9) and it prints large above the logo.</p>
+    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在标志上方。Route: type the stop (for example J9 or Josh 9) and it prints large above the logo.<br>松露：勾选 Truffle，知道克数就填上。这张订单的最后一张贴纸会印松露框，留一行手写称重克数，松露放在这一箱。Truffle: tick it and add the grams if you know them. The last sticker of that order gets a truffle box with a line to write the weighed grams; pack the truffle in that box.</p>
   </div>
 
   <div class="sub"><h2>Preview</h2><div id="count"></div></div>
@@ -169,7 +179,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
   'use strict';
   var FOOT = 'TEXT ORDERS <b>604 305 4645</b> · orders@oysterandking.com';
   var KEY = 'ok-box-labels-v1', MAXC = 999, BIG = 10, BULK = 4;
-  /* a crew link carries the day's orders: #d=YYYY-MM-DD&o=<base64url JSON list of {c customer, a address, f invoice, n boxes, rt route stop, d details}>. The crew's changes are kept per link. */
+  /* a crew link carries the day's orders: #d=YYYY-MM-DD&o=<base64url JSON list of {c customer, a address, f invoice, n boxes, rt route stop, tr truffle grams, d details}>. The crew's changes are kept per link. */
   var LINK = null;
   function b64d(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var bin = atob(t), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new TextDecoder().decode(a); }
   function b64e(t) { var a = new TextEncoder().encode(t), bin = ''; for (var i = 0; i < a.length; i++) bin += String.fromCharCode(a[i]); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -179,7 +189,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     if (!p.o) return null;
     try { var v = JSON.parse(b64d(p.o)); if (!Array.isArray(v) || !v.length) return null;
       LINK = { key: 'ok-box-labels-link:' + p.o.slice(0, 40) + p.o.length, date: p.d || '' };
-      return v.map(function (r) { var d = cleanD(r.d); return { c: String(r.c || ''), f: String(r.f || ''), a: String(r.a || ''), rt: String(r.rt || ''), n: clamp(r.n), d: d, o: hasD(d), s: null }; });
+      return v.map(function (r) { var d = cleanD(r.d); return { c: String(r.c || ''), f: String(r.f || ''), a: String(r.a || ''), rt: String(r.rt || ''), tr: r.tr == null ? null : String(r.tr), n: clamp(r.n), d: d, o: hasD(d), s: null }; });
     } catch (e) { return null; }
   }
   var linked = fromHash();
@@ -192,13 +202,13 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
   function blankD() { return { p: '', w: '', lot: '', pk: '', po: '', it: '', pc: false }; }
   function cleanD(d) { var o = blankD(); d = d || {}; for (var k in o) o[k] = k === 'pc' ? !!d[k] : String(d[k] || ''); return o; }
   function hasD(d) { for (var k in d) if (k !== 'pc' && String(d[k]).trim()) return true; return false; }
-  function blank() { return { c: '', f: '', a: '', rt: '', n: 1, d: blankD(), o: false, s: null }; }
+  function blank() { return { c: '', f: '', a: '', rt: '', tr: null, n: 1, d: blankD(), o: false, s: null }; }
   /* big loads (more than BIG boxes) get a few stickers showing the box total, never one per box */
   function stickers(r) { if (r.n <= BIG) return r.n; var v = parseInt(r.s, 10); return isNaN(v) || v < 1 ? BULK : Math.min(v, r.n); }
   function load() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (Array.isArray(v) && v.length) return v.map(function (r) { var d = cleanD(r.d); return { c: String(r.c || ''), f: String(r.f || ''), a: String(r.a || ''), rt: String(r.rt || ''), n: clamp(r.n), d: d, o: !!r.o || hasD(d), s: r.s == null ? null : r.s }; });
+      if (Array.isArray(v) && v.length) return v.map(function (r) { var d = cleanD(r.d); return { c: String(r.c || ''), f: String(r.f || ''), a: String(r.a || ''), rt: String(r.rt || ''), tr: r.tr == null ? null : String(r.tr), n: clamp(r.n), d: d, o: !!r.o || hasD(d), s: r.s == null ? null : r.s }; });
     } catch (e) {}
     return null;
   }
@@ -219,7 +229,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     t = t.replace(/\s+,/g, ',').replace(/,(\S)/g, ', $1').replace(/,+\s*$/, '').trim();
     return t;
   }
-  function labelNode(client, facture, k, n, d, bulk, addr, route) {
+  function labelNode(client, facture, k, n, d, bulk, addr, route, truffle) {
     var l = el('div', 'lb');
     var side = el('div', 'lb-side');
     if (route) { var rt = el('div', 'lb-rt'); rt.appendChild(el('div', 'lb-k', 'Route')); rt.appendChild(el('div', 'lb-rtv fit', route)); side.appendChild(rt); }
@@ -237,6 +247,14 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     m.appendChild(el('div', 'lb-cust', (d && d.pc ? '#' : '') + client));
     addr = normAddr(addr); if (addr) m.appendChild(el('div', 'lb-addr', addr));
     m.appendChild(el('div', 'lb-gap'));
+    if (truffle != null) {
+      var tp = el('div', 'lb-tr'), g = String(truffle).trim();
+      var wline = function () { var w = el('div', 'wl'); w.appendChild(el('span', 'w')); w.appendChild(el('span', null, 'g')); return w; };
+      tp.appendChild(el('div', 'k', 'TRUFFLE'));
+      if (g) { tp.appendChild(el('div', 'v', g)); tp.appendChild(el('div', 'k', 'ACTUAL')); tp.appendChild(wline()); }
+      else tp.appendChild(wline());
+      m.appendChild(tp);
+    }
     var x = el('div', 'lb-x'), any = false;
     [['p','Product'],['w','Weight'],['lot','Lot'],['pk','Packed'],['po','PO'],['it','Item']].forEach(function (q) {
       var v = (d && d[q[0]] || '').trim(); if (!v) return; any = true;
@@ -265,7 +283,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
       var c = r.c.trim(), f = r.f.trim();
       if (!c || !f) return;
       var m = stickers(r), bulk = m < r.n;
-      for (var k = 1; k <= m; k++) { var s = el('div', 'sheet'); s.appendChild(labelNode(c, f, k, r.n, r.d, bulk, (r.a || '').trim(), (r.rt || '').trim())); frag.appendChild(s); total++; }
+      for (var k = 1; k <= m; k++) { var s = el('div', 'sheet'); s.appendChild(labelNode(c, f, k, r.n, r.d, bulk, (r.a || '').trim(), (r.rt || '').trim(), k === m && r.tr != null ? r.tr : null)); frag.appendChild(s); total++; }
     });
     $sheets.textContent = ''; $sheets.appendChild(frag);
     fitAll();
@@ -304,7 +322,12 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
       var rl = el('label', 'rtf'), ri = el('input'); ri.type = 'text'; ri.value = r.rt || ''; ri.placeholder = 'J9'; ri.maxLength = 12; ri.autocomplete = 'off'; ri.setAttribute('aria-label', 'Route, line ' + (i + 1));
       ri.addEventListener('input', function () { r.rt = ri.value; preview(); });
       rl.appendChild(document.createTextNode('路线 Route')); rl.appendChild(ri);
-      var opt = el('div', 'opts'); opt.appendChild(rl); opt.appendChild(mo);
+      var tw = el('span', 'trf'), tl = el('label'), tc = el('input'); tc.type = 'checkbox'; tc.checked = r.tr != null; tc.setAttribute('aria-label', 'Truffle, line ' + (i + 1));
+      tc.addEventListener('change', function () { r.tr = tc.checked ? (r.tr || '') : null; form(); preview(); });
+      tl.appendChild(tc); tl.appendChild(document.createTextNode(' 松露 Truffle')); tw.appendChild(tl);
+      if (r.tr != null) { var tg = el('input'); tg.type = 'text'; tg.value = r.tr; tg.placeholder = '35 g'; tg.maxLength = 24; tg.autocomplete = 'off'; tg.setAttribute('aria-label', 'Truffle grams, line ' + (i + 1));
+        tg.addEventListener('input', function () { r.tr = tg.value; preview(); }); tw.appendChild(tg); }
+      var opt = el('div', 'opts'); opt.appendChild(rl); opt.appendChild(tw); opt.appendChild(mo);
       var pcl = el('label', 'pc'), pcb = el('input'); pcb.type = 'checkbox'; pcb.checked = !!r.d.pc;
       pcb.addEventListener('change', function () { r.d.pc = pcb.checked; preview(); });
       pcl.appendChild(pcb); pcl.appendChild(document.createTextNode(' # 私厨 Private chef')); opt.appendChild(pcl);
@@ -347,7 +370,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
   $print.addEventListener('click', function () { window.print(); });
   if (LINK) { var fr = document.getElementById('from'); fr.hidden = false; fr.textContent = '送货 Delivery ' + (LINK.date || '') + ' · ' + rows.length + ' 个订单 orders, 来自链接 from the link'; }
   document.getElementById('link').addEventListener('click', function () {
-    var keep = rows.filter(function (r) { return r.c.trim() && r.f.trim(); }).map(function (r) { var o = { c: r.c.trim(), f: r.f.trim(), n: r.n }; if ((r.a || '').trim()) o.a = r.a.trim(); if ((r.rt || '').trim()) o.rt = r.rt.trim(); if (hasD(r.d) || r.d.pc) o.d = r.d; return o; });
+    var keep = rows.filter(function (r) { return r.c.trim() && r.f.trim(); }).map(function (r) { var o = { c: r.c.trim(), f: r.f.trim(), n: r.n }; if ((r.a || '').trim()) o.a = r.a.trim(); if ((r.rt || '').trim()) o.rt = r.rt.trim(); if (r.tr != null) o.tr = String(r.tr).trim(); if (hasD(r.d) || r.d.pc) o.d = r.d; return o; });
     var msg = document.getElementById('linkmsg'); msg.hidden = false;
     if (!keep.length) { msg.textContent = 'Add at least one order first.'; return; }
     var url = location.href.split('#')[0] + '#d=' + new Date().toISOString().slice(0, 10) + '&o=' + b64e(JSON.stringify(keep));
