@@ -65,6 +65,7 @@ button,input{font:inherit;color:inherit}
 .ghost{background:#fff;border:1px solid var(--ink);border-radius:4px;padding:10px 14px;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;min-height:44px}
 .ghost.quiet{border-color:var(--line);color:var(--soft)}
 .tip{margin-top:12px;font-size:13px;color:var(--soft)}
+.tip .day{margin:8px 8px 0 0;color:var(--ink)}
 .sub{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 12px}
 #count{font-size:13px;color:var(--soft)}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:4px;padding:26px 16px;text-align:center;color:var(--soft)}
@@ -156,7 +157,7 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
       <span class="right"><button class="ghost quiet" id="link" type="button">复制仓库链接 Copy crew link</button> <button class="ghost quiet" id="clear" type="button">清空 Clear all</button></span>
     </div>
     <p class="tip" id="linkmsg" hidden></p>
-    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>导入：在 QuickBooks 打开报表 "O&amp;K labels"，选送货日期，导出 Excel，拖到这里或点 导入。所有内容都可以改。Import: in QuickBooks open the report "O&amp;K labels", set the delivery date, Export to Excel, then drop the file here or click Import. Everything stays editable; importing again keeps your edits.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在右上角黑框里；不填就留空框，可以手写。Route: type the stop (for example J9 or Josh 9) and it prints large in the black box at the top right; left blank, the box stays empty to write in.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
+    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>导入：在 QuickBooks 打开报表 "O&amp;K labels"，导出 Excel，拖到这里或点 导入，再选送货日期。所有内容都可以改。Import: in QuickBooks open the report "O&amp;K labels" (Reports, Custom reports), Export to Excel, then drop the file here or click Import and pick the delivery day. Everything stays editable. Importing the same day again keeps your edits; a new day starts a new list.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在右上角黑框里；不填就留空框，可以手写。Route: type the stop (for example J9 or Josh 9) and it prints large in the black box at the top right; left blank, the box stays empty to write in.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
   </div>
 
   <div class="sub"><h2>Preview</h2><div id="count"></div></div>
@@ -412,11 +413,13 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
     form(); preview();
   }
 
-  /* QuickBooks import: the saved report "O&K labels" (Sales by Customer Detail) exported to Excel or CSV.
-     The file is read in this browser only and never uploaded. One order per invoice #. Address: customer ship
-     address, else bill address. Boxes from the lines: cases rounded up; truffles, sauces and bagged dried goods
-     1 box per line; fees, labour and packaging lines skipped. Invoices already on the list keep their edits. */
+  /* QuickBooks import: the saved report "O&K labels" (Sales by Customer Detail, since 30 days ago) exported to Excel
+     or CSV. The file is read in this browser only and never uploaded. One order per invoice #. Address: customer ship
+     address, else bill address. Boxes from the lines: cases rounded up; truffles, sauces, bagged dried goods and goods
+     sold by the pound 1 box per line; fees, labour and packaging lines skipped. A file with several invoice dates asks
+     which delivery day to import. The same day again keeps your edits; a new day starts a new list. */
   var NONCASE = /^(truffle\b|sauce\b|candy caps?\b|pine\b|kelp\b|kombu\b|wakame\b)|truffle oil/i, TRUF = /^truffle\b/i;
+  var PERLB = /\bper (lb|pound)\b|\/ ?lb\b/i, ONELB = /-\s*1 ?lbs?\.?$/i;
   var SKIPLINE = /\b(fee|fees|labou?r|admin|services?|delivery|deposit|discount|refund|skid|pallets?|packaging|baskets?|shipping|freight)\b|^cogs\b/i;
   var NUMHEAD = /^(#|num|no\.?|invoice ?(#|no\.?)?|number)$/i;
   function inflate(bytes) { return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function (x) { return new Uint8Array(x); }); }
@@ -437,18 +440,26 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
       return (en.m === 0 ? Promise.resolve(raw) : inflate(raw)).then(function (u) { return new TextDecoder().decode(u); });
     };
   }
+  /* every sheet of the workbook, in order, as rows of text */
   async function readXlsx(buf) {
-    var get = unzip(buf), dp = new DOMParser(), path = 'xl/worksheets/sheet1.xml';
+    var get = unzip(buf), dp = new DOMParser(), paths = [];
     var wbx = await get('xl/workbook.xml'), relx = await get('xl/_rels/workbook.xml.rels');
     if (wbx && relx) {
-      var first = dp.parseFromString(wbx, 'application/xml').getElementsByTagName('sheet')[0];
-      if (first) { var id = first.getAttribute('r:id'); [].forEach.call(dp.parseFromString(relx, 'application/xml').getElementsByTagName('Relationship'), function (x) { if (x.getAttribute('Id') === id) path = 'xl/' + x.getAttribute('Target').replace(/^\/?xl\//, ''); }); }
+      var rel = {};
+      [].forEach.call(dp.parseFromString(relx, 'application/xml').getElementsByTagName('Relationship'), function (x) { rel[x.getAttribute('Id')] = 'xl/' + String(x.getAttribute('Target') || '').replace(/^\/?xl\//, ''); });
+      [].forEach.call(dp.parseFromString(wbx, 'application/xml').getElementsByTagName('sheet'), function (s) { var p = rel[s.getAttribute('r:id')]; if (p) paths.push(p); });
     }
+    if (!paths.length) paths.push('xl/worksheets/sheet1.xml');
     var ssx = await get('xl/sharedStrings.xml'), ss = [];
     if (ssx) [].forEach.call(dp.parseFromString(ssx, 'application/xml').getElementsByTagName('si'), function (si) {
       ss.push([].filter.call(si.getElementsByTagName('t'), function (t) { var pn = t.parentNode.nodeName; return pn === 'si' || pn === 'r'; }).map(function (t) { return t.textContent; }).join(''));
     });
-    var sx = await get(path); if (!sx) throw new Error('no sheet');
+    var tables = [];
+    for (var q = 0; q < paths.length; q++) { var sx = await get(paths[q]); if (sx) tables.push(sheetRows(dp, sx, ss)); }
+    if (!tables.length) throw new Error('no sheet');
+    return tables;
+  }
+  function sheetRows(dp, sx, ss) {
     var out = [];
     [].forEach.call(dp.parseFromString(sx, 'application/xml').getElementsByTagName('row'), function (row) {
       var cells = [];
@@ -479,6 +490,24 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
     if (cur || row.length) { row.push(cur); out.push(row); }
     return out;
   }
+  function pad2(x) { return ('0' + x).slice(-2); }
+  function isDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); }
+  function localDay() { var x = new Date(); return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate()); }
+  /* an invoice date as YYYY-MM-DD: Excel day number, 2026-12-15, or 12/15/2026 (QuickBooks month first) */
+  function isoDay(v) {
+    v = String(v || '').trim(); var m, x;
+    if (!v) return '';
+    if (/^\d{5}(\.\d+)?$/.test(v)) { x = new Date(Math.round((parseFloat(v) - 25569) * 864e5)); return x.getUTCFullYear() + '-' + pad2(x.getUTCMonth() + 1) + '-' + pad2(x.getUTCDate()); }
+    if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+    if ((m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})$/))) { var a = +m[1], b = +m[2], y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return y + '-' + pad2(a > 12 ? b : a) + '-' + pad2(a > 12 ? a : b); }
+    x = new Date(v); return isNaN(x) ? v : x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+  }
+  function dayEn(v) {
+    if (!isDay(v)) return v || '';
+    var x = new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10));
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getDay()] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getMonth()] + ' ' + x.getDate();
+  }
+  function dayName(v) { return isDay(v) ? '周' + '日一二三四五六'.charAt(new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10)).getDay()) + ' ' + dayEn(v) : (v || ''); }
   function qbOrders(table) {
     var hi = -1, H = [], i;
     for (i = 0; i < Math.min(table.length, 40); i++) {
@@ -486,17 +515,21 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
       if (h.some(function (x) { return NUMHEAD.test(x); }) && h.some(function (x) { return /qty|quantity/i.test(x); })) { hi = i; H = h; break; }
     }
     var col = function (re, not) { for (var j = 0; j < H.length; j++) if (re.test(H[j]) && !(not && not.test(H[j]))) return j; return -1; };
-    var cNum = col(NUMHEAD), cType = col(/type/i), cCust = col(/^(customer( full name)?|customer name|name)$/i), cProd = col(/product|item/i, /address/i),
-        cQty = col(/qty|quantity/i), cShip = col(/ship.*address|shipping address/i), cBill = col(/bill.*address|billing address/i);
+    var cCust = col(/^customer full name$/i); if (cCust < 0) cCust = col(/^(customer\b.*|name)$/i, /address|type|phone|e-?mail|message|note|memo|balance/i);
+    var cNum = col(NUMHEAD), cType = col(/type/i), cProd = col(/product|item/i, /address/i),
+        cQty = col(/qty|quantity/i), cShip = col(/ship.*address|shipping address/i), cBill = col(/bill.*address|billing address/i),
+        cDate = col(/date/i), cDesc = col(/description|memo/i);
     if (hi < 0 || cProd < 0) throw new Error('columns');
-    var byNum = {}, list = [], group = '', lines = 0;
+    var byNum = {}, list = [], groups = [], lines = 0;
     for (i = hi + 1; i < table.length; i++) {
       var r = table[i] || [];
       var cell = function (j) { return j < 0 ? '' : String(r[j] == null ? '' : r[j]).replace(/\s+/g, ' ').trim(); };
       var num = cell(cNum), prodFull = cell(cProd), first = cell(0);
       if (!num && !prodFull) {
+        /* customer group heading (sub-customers nest inside), or the total that closes it */
         var rest = r.slice(1).every(function (x) { return !String(x == null ? '' : x).trim(); });
-        if (first && rest && !/^total\b/i.test(first)) group = first.replace(/\s*\(\d+\)\s*$/, '');
+        if (/^total\b/i.test(first)) groups.pop();
+        else if (first && (rest || !/^(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}|\d{5}(\.\d+)?)$/.test(first))) groups.push(first.replace(/\s*\(\d+\)\s*$/, ''));
         continue;
       }
       if (/^total\b/i.test(first) || !num) continue;
@@ -505,53 +538,93 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
       if (!name || SKIPLINE.test(prodFull) || SKIPLINE.test(name) || !(qty > 0)) continue;
       var o = byNum[num];
       if (!o) {
-        o = byNum[num] = { c: (cell(cCust) || group).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*:\s*/g, ' - ').trim(), f: num, a: cell(cShip) || cell(cBill), n: 0, tr: [] };
+        /* a sub-customer prints as itself: "Harvest Union:Bar Gobo" is Bar Gobo; the [TAG] in front is dropped */
+        o = byNum[num] = { c: (cell(cCust) || groups[groups.length - 1] || '').split(':').pop().replace(/^\s*\[[^\]]*\]\s*(-\s*)?/, '').trim(), f: num, a: cell(cShip) || cell(cBill), dt: isoDay(cell(cDate)), n: 0, tr: [], ln: 0 };
         list.push(o);
       }
-      if (NONCASE.test(name)) { o.n += 1; if (TRUF.test(name)) o.tr.push((Math.round(qty * 10) / 10) + ' g'); }
+      if (NONCASE.test(name) || ONELB.test(name) || PERLB.test(cell(cDesc))) { o.n += 1; if (TRUF.test(name)) o.tr.push((Math.round(qty * 10) / 10) + ' g'); }
       else o.n += Math.ceil(qty - 1e-9);
-      lines++;
+      o.ln++; lines++;
     }
     return { orders: list, lines: lines };
   }
-  async function importFile(file) {
+  /* the delivery day of the list on this page: set by an import, shown under the title, used in the crew link */
+  var DKEY = 'ok-box-labels-day', DELIV = '';
+  if (LINK) DELIV = isDay(LINK.date) ? LINK.date : '';
+  else { try { DELIV = localStorage.getItem(DKEY) || ''; } catch (e) {} if (!isDay(DELIV)) DELIV = ''; }
+  function showDay() { if (LINK) return; var fr = document.getElementById('from'); fr.hidden = !DELIV; if (DELIV) fr.textContent = '送货 Delivery ' + dayName(DELIV) + ' · 从 QuickBooks 导入 from QuickBooks'; }
+  function setDay(v) { DELIV = isDay(v) ? v : ''; if (!LINK) { try { if (DELIV) localStorage.setItem(DKEY, DELIV); else localStorage.removeItem(DKEY); } catch (e) {} } showDay(); }
+  showDay();
+  function useOrders(list, day) {
     var msg = document.getElementById('linkmsg'); msg.hidden = false;
+    var before = DELIV, fresh = isDay(before) && isDay(day) && before !== day, undo = fresh ? rows : null;
+    rows = fresh ? [] : rows.filter(function (r) { return r.c.trim() || r.f.trim(); });
+    var have = {}, inFile = {}; rows.forEach(function (r) { have[r.f.trim()] = true; });
+    var added = 0, kept = 0, ln = 0, noAddr = [];
+    list.forEach(function (o) {
+      inFile[o.f] = true; ln += o.ln;
+      if (have[o.f]) { kept++; return; }
+      rows.push({ c: o.c, f: o.f, a: o.a, rt: '', tr: o.tr.length ? o.tr.join(' + ') : null, n: clamp(Math.max(1, o.n)), d: blankD(), o: false, s: null });
+      if (!o.a) noAddr.push(o.c || o.f);
+      added++;
+    });
+    var others = before ? 0 : rows.filter(function (r) { return !inFile[r.f.trim()]; }).length;
+    if (!rows.length) rows.push(blank());
+    if (isDay(day)) setDay(day);
+    addNames(list.filter(function (o) { return o.c; }).map(function (o) { return [o.c, o.a]; })); fillList();
+    form(); preview();
+    msg.textContent = '已导入 ' + added + ' 单' + (isDay(day) ? '，' + dayName(day) : '') + '。Imported ' + added + ' orders' + (isDay(day) ? ' for ' + dayEn(day) : '') + ' from QuickBooks (' + ln + ' lines).' +
+      (fresh ? ' 新的一天，' + dayEn(before) + ' 的单已清掉。The ' + dayEn(before) + ' list was cleared.' : '') +
+      (kept ? ' ' + kept + ' already on the list kept your edits.' : '') +
+      (others ? ' ' + others + ' other orders were already on the list; if they are from another day, click Clear all and import again.' : '') +
+      (noAddr.length ? ' 没有地址 No address: ' + noAddr.join(', ') + '.' : '') + ' Check boxes, add routes, then print or copy the crew link.';
+    if (undo) {
+      var u = el('button', 'ghost day', '撤销 Undo'); u.type = 'button';
+      u.addEventListener('click', function () { rows = undo; setDay(before); form(); preview(); msg.textContent = '已撤销。Undone: the ' + dayEn(before) + ' list is back.'; });
+      msg.appendChild(document.createTextNode(' ')); msg.appendChild(u);
+    }
+  }
+  async function importFile(file) {
+    var msg = document.getElementById('linkmsg'); msg.hidden = false; msg.textContent = '';
+    var res = null;
     try {
       var buf = await file.arrayBuffer(), head = new Uint8Array(buf.slice(0, 2));
-      var table = head[0] === 0x50 && head[1] === 0x4b ? await readXlsx(buf) : readCsv(new TextDecoder().decode(buf));
-      var res = qbOrders(table);
-      if (!res.orders.length) { msg.textContent = '这个文件里没有发票。No invoices found in that file. Use the QuickBooks report "O&K labels" exported to Excel.'; return; }
-      rows = rows.filter(function (r) { return r.c.trim() || r.f.trim(); });
-      var have = {}; rows.forEach(function (r) { have[r.f.trim()] = true; });
-      var added = 0, kept = 0, noAddr = [];
-      res.orders.forEach(function (o) {
-        if (have[o.f]) { kept++; return; }
-        rows.push({ c: o.c, f: o.f, a: o.a, rt: '', tr: o.tr.length ? o.tr.join(' + ') : null, n: clamp(Math.max(1, o.n)), d: blankD(), o: false, s: null });
-        if (!o.a) noAddr.push(o.c);
-        added++;
-      });
-      if (!rows.length) rows.push(blank());
-      addNames(res.orders.filter(function (o) { return o.c; }).map(function (o) { return [o.c, o.a]; })); fillList();
-      form(); preview();
-      msg.textContent = '已导入 ' + added + ' 单。Imported ' + added + ' orders from QuickBooks (' + res.lines + ' lines).' + (kept ? ' ' + kept + ' already on the list kept your edits.' : '') + (noAddr.length ? ' 没有地址 No address: ' + noAddr.join(', ') + '.' : '') + ' Check boxes, add routes, then print or copy the crew link.';
-    } catch (e) { msg.textContent = '读不了这个文件。Could not read that file. Export the QuickBooks report "O&K labels" to Excel (or CSV) and try again.'; }
+      var tables = head[0] === 0x50 && head[1] === 0x4b ? await readXlsx(buf) : [readCsv(new TextDecoder().decode(buf))];
+      for (var t = 0; t < tables.length && !(res && res.orders.length); t++) { try { res = qbOrders(tables[t]); } catch (e) {} }
+    } catch (e) { res = null; }
+    if (!res) { msg.textContent = '读不了这个文件。Could not read that file. Export the QuickBooks report "O&K labels" to Excel (or CSV) and try again.'; return; }
+    if (!res.orders.length) { msg.textContent = '这个文件里没有发票。No invoices found in that file. Use the QuickBooks report "O&K labels" exported to Excel.'; return; }
+    /* only today and later; one day in the file goes straight in, several ask which */
+    var by = {}, days = [], today = localDay();
+    res.orders.forEach(function (o) { if (!by[o.dt]) { by[o.dt] = []; days.push(o.dt); } by[o.dt].push(o); });
+    days.sort();
+    var pick = days.every(isDay) ? days.filter(function (d) { return d >= today; }) : days;
+    if (!pick.length) { msg.textContent = '这个文件里没有今天或以后的发票。No invoices dated today or later in this file (' + dayEn(days[0]) + (days.length > 1 ? ' to ' + dayEn(days[days.length - 1]) : '') + '). Check the dates in QuickBooks, then export again.'; return; }
+    if (days.length === 1) { useOrders(by[days[0]], days[0]); return; }
+    msg.appendChild(document.createTextNode('选送货日期 Pick the delivery day:'));
+    pick.forEach(function (d) {
+      var b = el('button', 'ghost day', dayName(d) + (d === today ? ' 今天 today' : '') + ' · ' + by[d].length + ' 单 orders');
+      b.type = 'button';
+      b.addEventListener('click', function () { useOrders(by[d], d); });
+      msg.appendChild(document.createTextNode(' ')); msg.appendChild(b);
+    });
   }
   var $qf = document.getElementById('qbfile');
   document.getElementById('qbimp').addEventListener('click', function () { $qf.value = ''; $qf.click(); });
-  $qf.addEventListener('change', function () { if ($qf.files && $qf.files[0]) importFile($qf.files[0]); });
+  $qf.addEventListener('change', function () { var f = $qf.files && $qf.files[0]; $qf.value = ''; if (f) importFile(f); });
   document.addEventListener('dragover', function (ev) { var ty = ev.dataTransfer && ev.dataTransfer.types; if (ty && [].indexOf.call(ty, 'Files') >= 0) { ev.preventDefault(); document.body.classList.add('drop'); } });
   document.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget) document.body.classList.remove('drop'); });
   document.addEventListener('drop', function (ev) { document.body.classList.remove('drop'); var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) { ev.preventDefault(); importFile(f); } });
 
   document.getElementById('add').addEventListener('click', function () { rows.push(blank()); form(rows.length - 1); preview(); });
-  document.getElementById('clear').addEventListener('click', function () { rows = [blank()]; form(0); preview(); });
+  document.getElementById('clear').addEventListener('click', function () { rows = [blank()]; setDay(''); var mm = document.getElementById('linkmsg'); mm.hidden = true; mm.textContent = ''; form(0); preview(); });
   $print.addEventListener('click', function () { window.print(); });
   if (LINK) { var fr = document.getElementById('from'); fr.hidden = false; fr.textContent = '送货 Delivery ' + (LINK.date || '') + ' · ' + rows.length + ' 个订单 orders, 来自链接 from the link'; }
   document.getElementById('link').addEventListener('click', function () {
     var keep = rows.filter(function (r) { return r.c.trim() && r.f.trim(); }).map(function (r) { var o = { c: r.c.trim(), f: r.f.trim(), n: r.n }; if ((r.a || '').trim()) o.a = r.a.trim(); if ((r.rt || '').trim()) o.rt = r.rt.trim(); if (r.tr != null) o.tr = String(r.tr).trim(); if (hasD(r.d) || r.d.pc) o.d = r.d; return o; });
     var msg = document.getElementById('linkmsg'); msg.hidden = false;
     if (!keep.length) { msg.textContent = 'Add at least one order first.'; return; }
-    var url = location.href.split('#')[0] + '#d=' + new Date().toISOString().slice(0, 10) + '&o=' + b64e(JSON.stringify(keep));
+    var url = location.href.split('#')[0] + '#d=' + (DELIV || new Date().toISOString().slice(0, 10)) + '&o=' + b64e(JSON.stringify(keep));
     msg.textContent = url;
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { msg.textContent = 'Copied. Paste it in the Warehouse chat: ' + url; }, function () {});
   });
