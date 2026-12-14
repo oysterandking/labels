@@ -74,6 +74,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
 .from{margin-top:6px;font-size:13px;background:#efe9dc;border:1px solid var(--line);border-radius:4px;padding:4px 8px;display:inline-block}
 .right{display:flex;gap:10px;flex-wrap:wrap}
 .ver{font-size:12px;color:var(--soft);text-align:center;padding:0 0 26px}
+body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
 
 @media (max-width:640px){
   .cols{display:none}
@@ -92,9 +93,6 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     background:#fff;color:#000;font-family:'Courier New','Courier Prime',Courier,monospace;font-weight:700;line-height:1;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 .lb-side{grid-row:1;grid-column:1;border-right:0.6pt solid #000;padding-right:0.1in;display:flex;flex-direction:column;padding-bottom:0.04in;min-width:0}
 .lb-logo{width:100%;aspect-ratio:519 / 1216;display:block;flex:none;margin-top:auto}
-/* route stop: large, above the logo, so drivers load and find boxes by stop */
-.lb-rt{flex:none;min-width:0;padding-top:0.01in}
-.lb-rtv{font-size:30pt;white-space:nowrap;overflow:hidden;margin-top:0.05in;letter-spacing:-0.02em}
 .lb-main{grid-row:1;grid-column:2;display:flex;flex-direction:column;min-height:0}
 .lb-k{font-size:6.5pt;font-weight:700;letter-spacing:0.2em;text-transform:uppercase}
 .lb-num{font-size:24pt;white-space:nowrap;margin-top:0.05in}
@@ -102,12 +100,18 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
 .lb-box i{font-style:normal;font-size:0.55em;vertical-align:0.3em;padding:0 0.02em;font-weight:400}
 .rule{height:3.2px;margin:0.09in 0;display:block;width:100%}
 .lb-top{display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);column-gap:0.08in;align-items:stretch}
-.lb-inv{padding-top:0.02in;min-width:0}
+/* top row: box count on the left, route stop in the black block so drivers load and find boxes by stop */
+.lb-bx{padding-top:0.02in;min-width:0}
+.lb-bx .lb-box{margin-top:0.03in;font-size:34pt;line-height:0.95;letter-spacing:-0.04em}
 .lb-pc{position:relative;margin:-0.14in -0.15in 0 0;padding:0.06in 0.13in 0.07in 0.08in;color:#fff;min-width:0}
 .lb-pc .blk{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .lb-pc>div{position:relative}
-.lb-pc .lb-box{margin-top:0.03in;font-size:34pt;line-height:0.95;letter-spacing:-0.04em}
-.lb-top .lb-num{font-size:17pt;margin-top:0.06in}
+.lb-pc .lb-rtv{margin-top:0.03in;font-size:34pt;line-height:0.95;letter-spacing:-0.04em;white-space:nowrap;overflow:hidden}
+.lb-pc.empty{color:#000;margin:0;border:1.5pt solid #000;padding:0.04in 0.07in;min-height:0.55in}
+/* invoice on its own line under the top row */
+.lb-invl{display:flex;align-items:baseline;gap:0.08in;margin-top:0.08in;min-width:0}
+.lb-invl .lb-k{flex:none}
+.lb-invl .lb-num{flex:1;min-width:0;overflow:hidden;font-size:20pt;margin-top:0}
 .lb-cust{flex:0 1 auto;min-height:0;overflow:hidden;font-size:13pt;line-height:1.15;overflow-wrap:normal;word-break:normal;hyphens:manual;padding-top:0.01in}
 .lb-addr{flex:none;font-size:7.8pt;font-weight:400;line-height:1.2;margin-top:0.05in;overflow-wrap:anywhere}
 .lb-gap{flex:1;min-height:0}
@@ -115,11 +119,11 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
 .lb-x .k{font-size:6pt;letter-spacing:0.14em;padding-top:0.012in}
 .lb-x .v{overflow-wrap:anywhere}
 /* truffle box: last sticker of the order only; the grams if typed, else a line for the crew to write them */
-.lb-tr{flex:none;border:2pt solid #000;margin-top:0.06in;padding:0.07in 0.09in;display:flex;align-items:flex-end;gap:0.09in;line-height:1.05}
-.lb-tr .k{flex:none;font-size:9pt;letter-spacing:0.12em;padding-bottom:0.03in}
-.lb-tr .v{min-width:0;font-size:16pt;overflow-wrap:anywhere}
-.lb-tr .wl{flex:1;min-width:0;display:flex;align-items:flex-end;gap:0.04in;font-size:12pt}
-.lb-tr .w{flex:1;border-bottom:1pt solid #000;height:0.3in}
+.lb-tr{flex:none;border:3pt solid #000;margin-top:0.07in;padding:0.07in 0.1in 0.09in;line-height:1.05}
+.lb-tr .k{font-size:11pt;letter-spacing:0.12em}
+.lb-tr .v{font-size:22pt;margin-top:0.05in;overflow-wrap:anywhere}
+.lb-tr .wl{display:flex;align-items:flex-end;gap:0.05in;font-size:16pt;margin-top:0.02in}
+.lb-tr .w{flex:1;border-bottom:1.5pt solid #000;height:0.42in}
 .lb-foot{grid-row:2;grid-column:1 / -1;border-top:0.6pt solid #000;margin-top:0.08in;padding-top:0.05in;font-size:6.2pt;font-weight:400;letter-spacing:0;text-align:center;white-space:nowrap}
 .lb-foot b{font-weight:700}
 
@@ -148,11 +152,11 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     <div class="cols"><div>客户 Customer</div><div>发票 Invoice #</div><div>箱数 Boxes</div><div></div></div>
     <div id="lines"></div>
     <div class="acts">
-      <button class="ghost" id="add" type="button">+ 加订单 Add order</button>
+      <span class="right"><button class="ghost" id="add" type="button">+ 加订单 Add order</button> <button class="ghost" id="qbimp" type="button">导入 QuickBooks · Import</button><input type="file" id="qbfile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></span>
       <span class="right"><button class="ghost quiet" id="link" type="button">复制仓库链接 Copy crew link</button> <button class="ghost quiet" id="clear" type="button">清空 Clear all</button></span>
     </div>
     <p class="tip" id="linkmsg" hidden></p>
-    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在标志上方。Route: type the stop (for example J9 or Josh 9) and it prints large above the logo.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
+    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>导入：在 QuickBooks 打开报表 "O&amp;K labels"，选送货日期，导出 Excel，拖到这里或点 导入。所有内容都可以改。Import: in QuickBooks open the report "O&amp;K labels", set the delivery date, Export to Excel, then drop the file here or click Import. Everything stays editable; importing again keeps your edits.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在右上角黑框里；不填就留空框，可以手写。Route: type the stop (for example J9 or Josh 9) and it prints large in the black box at the top right; left blank, the box stays empty to write in.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
   </div>
 
   <div class="sub"><h2>Preview</h2><div id="count"></div></div>
@@ -267,18 +271,20 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
   }
   function labelNode(client, facture, k, n, d, bulk, addr, route, truffle) {
     var l = el('div', 'lb');
-    var side = el('div', 'lb-side');
-    if (route) { var rt = el('div', 'lb-rt'); rt.appendChild(el('div', 'lb-k', 'Route')); rt.appendChild(el('div', 'lb-rtv fit', route)); side.appendChild(rt); }
-    side.appendChild(img(LOGO, 'lb-logo', 'Oyster & King'));
+    var side = el('div', 'lb-side'); side.appendChild(img(LOGO, 'lb-logo', 'Oyster & King'));
     var m = el('div', 'lb-main');
-    var top = el('div', 'lb-top'), inv = el('div', 'lb-inv');
-    inv.appendChild(el('div', 'lb-k', 'Invoice')); inv.appendChild(el('div', 'lb-num fit', facture));
-    var pc = el('div', 'lb-pc'); pc.appendChild(img(BLK, 'blk'));
-    pc.appendChild(el('div', 'lb-k', bulk ? 'Boxes' : 'Box'));
+    var top = el('div', 'lb-top'), bw = el('div', 'lb-bx');
+    bw.appendChild(el('div', 'lb-k', bulk ? 'Boxes' : 'Box'));
     var bx = el('div', 'lb-box fit');
     if (bulk) bx.textContent = String(n);
     else { bx.appendChild(document.createTextNode(String(k))); bx.appendChild(el('i', null, '/')); bx.appendChild(document.createTextNode(String(n))); }
-    pc.appendChild(bx); top.appendChild(inv); top.appendChild(pc); m.appendChild(top);
+    bw.appendChild(bx);
+    var pc = el('div', route ? 'lb-pc' : 'lb-pc empty');
+    if (route) pc.appendChild(img(BLK, 'blk'));
+    pc.appendChild(el('div', 'lb-k', 'Route'));
+    if (route) pc.appendChild(el('div', 'lb-rtv fit', route));
+    top.appendChild(bw); top.appendChild(pc); m.appendChild(top);
+    var il = el('div', 'lb-invl'); il.appendChild(el('div', 'lb-k', 'Invoice')); il.appendChild(el('div', 'lb-num fit', facture)); m.appendChild(il);
     m.appendChild(img(RULE, 'rule'));
     m.appendChild(el('div', 'lb-cust', (d && d.pc ? '#' : '') + client));
     addr = normAddr(addr); if (addr) m.appendChild(el('div', 'lb-addr', addr));
@@ -406,6 +412,137 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     form(); preview();
   }
 
+  /* QuickBooks import: the saved report "O&K labels" (Sales by Customer Detail) exported to Excel or CSV.
+     The file is read in this browser only and never uploaded. One order per invoice #. Address: customer ship
+     address, else bill address. Boxes from the lines: cases rounded up; truffles, sauces and bagged dried goods
+     1 box per line; fees, labour and packaging lines skipped. Invoices already on the list keep their edits. */
+  var NONCASE = /^(truffle\b|sauce\b|candy caps?\b|pine\b|kelp\b|kombu\b|wakame\b)|truffle oil/i, TRUF = /^truffle\b/i;
+  var SKIPLINE = /\b(fee|fees|labou?r|admin|services?|delivery|deposit|discount|refund|skid|pallets?|packaging|baskets?|shipping|freight)\b|^cogs\b/i;
+  var NUMHEAD = /^(#|num|no\.?|invoice ?(#|no\.?)?|number)$/i;
+  function inflate(bytes) { return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function (x) { return new Uint8Array(x); }); }
+  function unzip(buf) {
+    var b = new Uint8Array(buf), v = new DataView(b.buffer, b.byteOffset, b.byteLength), e = -1, i, ents = {};
+    for (i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('not a zip');
+    var p = v.getUint32(e + 16, true), n = v.getUint16(e + 10, true);
+    for (i = 0; i < n; i++) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      var nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+      ents[new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl))] = { m: v.getUint16(p + 10, true), cs: v.getUint32(p + 20, true), lo: v.getUint32(p + 42, true) };
+      p += 46 + nl + xl + cl;
+    }
+    return function (name) {
+      var en = ents[name]; if (!en) return Promise.resolve(null);
+      var s = en.lo + 30 + v.getUint16(en.lo + 26, true) + v.getUint16(en.lo + 28, true), raw = b.subarray(s, s + en.cs);
+      return (en.m === 0 ? Promise.resolve(raw) : inflate(raw)).then(function (u) { return new TextDecoder().decode(u); });
+    };
+  }
+  async function readXlsx(buf) {
+    var get = unzip(buf), dp = new DOMParser(), path = 'xl/worksheets/sheet1.xml';
+    var wbx = await get('xl/workbook.xml'), relx = await get('xl/_rels/workbook.xml.rels');
+    if (wbx && relx) {
+      var first = dp.parseFromString(wbx, 'application/xml').getElementsByTagName('sheet')[0];
+      if (first) { var id = first.getAttribute('r:id'); [].forEach.call(dp.parseFromString(relx, 'application/xml').getElementsByTagName('Relationship'), function (x) { if (x.getAttribute('Id') === id) path = 'xl/' + x.getAttribute('Target').replace(/^\/?xl\//, ''); }); }
+    }
+    var ssx = await get('xl/sharedStrings.xml'), ss = [];
+    if (ssx) [].forEach.call(dp.parseFromString(ssx, 'application/xml').getElementsByTagName('si'), function (si) {
+      ss.push([].filter.call(si.getElementsByTagName('t'), function (t) { var pn = t.parentNode.nodeName; return pn === 'si' || pn === 'r'; }).map(function (t) { return t.textContent; }).join(''));
+    });
+    var sx = await get(path); if (!sx) throw new Error('no sheet');
+    var out = [];
+    [].forEach.call(dp.parseFromString(sx, 'application/xml').getElementsByTagName('row'), function (row) {
+      var cells = [];
+      [].forEach.call(row.getElementsByTagName('c'), function (c) {
+        var ref = c.getAttribute('r') || '', col = 0, k;
+        for (k = 0; k < ref.length && /[A-Z]/.test(ref.charAt(k)); k++) col = col * 26 + ref.charCodeAt(k) - 64;
+        if (!col) col = cells.length + 1;
+        var t = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0], val;
+        if (t === 's') val = vv ? (ss[+vv.textContent] || '') : ''; else if (t === 'inlineStr') val = c.textContent; else val = vv ? vv.textContent : '';
+        cells[col - 1] = val;
+      });
+      var full = []; for (var j = 0; j < cells.length; j++) full.push(cells[j] == null ? '' : String(cells[j]));
+      out.push(full);
+    });
+    return out;
+  }
+  function readCsv(text) {
+    var out = [], row = [], cur = '', q = false, i, ch;
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    for (i = 0; i < text.length; i++) {
+      ch = text.charAt(i);
+      if (q) { if (ch === '"') { if (text.charAt(i + 1) === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); out.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); out.push(row); }
+    return out;
+  }
+  function qbOrders(table) {
+    var hi = -1, H = [], i;
+    for (i = 0; i < Math.min(table.length, 40); i++) {
+      var h = (table[i] || []).map(function (x) { return String(x == null ? '' : x).trim(); });
+      if (h.some(function (x) { return NUMHEAD.test(x); }) && h.some(function (x) { return /qty|quantity/i.test(x); })) { hi = i; H = h; break; }
+    }
+    var col = function (re, not) { for (var j = 0; j < H.length; j++) if (re.test(H[j]) && !(not && not.test(H[j]))) return j; return -1; };
+    var cNum = col(NUMHEAD), cType = col(/type/i), cCust = col(/^(customer( full name)?|customer name|name)$/i), cProd = col(/product|item/i, /address/i),
+        cQty = col(/qty|quantity/i), cShip = col(/ship.*address|shipping address/i), cBill = col(/bill.*address|billing address/i);
+    if (hi < 0 || cProd < 0) throw new Error('columns');
+    var byNum = {}, list = [], group = '', lines = 0;
+    for (i = hi + 1; i < table.length; i++) {
+      var r = table[i] || [];
+      var cell = function (j) { return j < 0 ? '' : String(r[j] == null ? '' : r[j]).replace(/\s+/g, ' ').trim(); };
+      var num = cell(cNum), prodFull = cell(cProd), first = cell(0);
+      if (!num && !prodFull) {
+        var rest = r.slice(1).every(function (x) { return !String(x == null ? '' : x).trim(); });
+        if (first && rest && !/^total\b/i.test(first)) group = first.replace(/\s*\(\d+\)\s*$/, '');
+        continue;
+      }
+      if (/^total\b/i.test(first) || !num) continue;
+      var type = cell(cType); if (type && !/invoice|sales receipt/i.test(type)) continue;
+      var name = prodFull.split(':').pop().trim(), qty = parseFloat(cell(cQty).replace(/[, ]/g, ''));
+      if (!name || SKIPLINE.test(prodFull) || SKIPLINE.test(name) || !(qty > 0)) continue;
+      var o = byNum[num];
+      if (!o) {
+        o = byNum[num] = { c: (cell(cCust) || group).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*:\s*/g, ' - ').trim(), f: num, a: cell(cShip) || cell(cBill), n: 0, tr: [] };
+        list.push(o);
+      }
+      if (NONCASE.test(name)) { o.n += 1; if (TRUF.test(name)) o.tr.push((Math.round(qty * 10) / 10) + ' g'); }
+      else o.n += Math.ceil(qty - 1e-9);
+      lines++;
+    }
+    return { orders: list, lines: lines };
+  }
+  async function importFile(file) {
+    var msg = document.getElementById('linkmsg'); msg.hidden = false;
+    try {
+      var buf = await file.arrayBuffer(), head = new Uint8Array(buf.slice(0, 2));
+      var table = head[0] === 0x50 && head[1] === 0x4b ? await readXlsx(buf) : readCsv(new TextDecoder().decode(buf));
+      var res = qbOrders(table);
+      if (!res.orders.length) { msg.textContent = '这个文件里没有发票。No invoices found in that file. Use the QuickBooks report "O&K labels" exported to Excel.'; return; }
+      rows = rows.filter(function (r) { return r.c.trim() || r.f.trim(); });
+      var have = {}; rows.forEach(function (r) { have[r.f.trim()] = true; });
+      var added = 0, kept = 0, noAddr = [];
+      res.orders.forEach(function (o) {
+        if (have[o.f]) { kept++; return; }
+        rows.push({ c: o.c, f: o.f, a: o.a, rt: '', tr: o.tr.length ? o.tr.join(' + ') : null, n: clamp(Math.max(1, o.n)), d: blankD(), o: false, s: null });
+        if (!o.a) noAddr.push(o.c);
+        added++;
+      });
+      if (!rows.length) rows.push(blank());
+      addNames(res.orders.filter(function (o) { return o.c; }).map(function (o) { return [o.c, o.a]; })); fillList();
+      form(); preview();
+      msg.textContent = '已导入 ' + added + ' 单。Imported ' + added + ' orders from QuickBooks (' + res.lines + ' lines).' + (kept ? ' ' + kept + ' already on the list kept your edits.' : '') + (noAddr.length ? ' 没有地址 No address: ' + noAddr.join(', ') + '.' : '') + ' Check boxes, add routes, then print or copy the crew link.';
+    } catch (e) { msg.textContent = '读不了这个文件。Could not read that file. Export the QuickBooks report "O&K labels" to Excel (or CSV) and try again.'; }
+  }
+  var $qf = document.getElementById('qbfile');
+  document.getElementById('qbimp').addEventListener('click', function () { $qf.value = ''; $qf.click(); });
+  $qf.addEventListener('change', function () { if ($qf.files && $qf.files[0]) importFile($qf.files[0]); });
+  document.addEventListener('dragover', function (ev) { var ty = ev.dataTransfer && ev.dataTransfer.types; if (ty && [].indexOf.call(ty, 'Files') >= 0) { ev.preventDefault(); document.body.classList.add('drop'); } });
+  document.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget) document.body.classList.remove('drop'); });
+  document.addEventListener('drop', function (ev) { document.body.classList.remove('drop'); var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) { ev.preventDefault(); importFile(f); } });
+
   document.getElementById('add').addEventListener('click', function () { rows.push(blank()); form(rows.length - 1); preview(); });
   document.getElementById('clear').addEventListener('click', function () { rows = [blank()]; form(0); preview(); });
   $print.addEventListener('click', function () { window.print(); });
@@ -419,9 +556,9 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { msg.textContent = 'Copied. Paste it in the Warehouse chat: ' + url; }, function () {});
   });
 
-  var dl = document.createElement('datalist'); dl.id = 'custnames';
-  nameChoices().forEach(function (e) { var o = document.createElement('option'); o.value = e.v; o.label = (e.dup ? '重名 DUPLICATE NAME · ' : '') + (e.a || '没有地址 no address'); dl.appendChild(o); });
-  document.body.appendChild(dl);
+  var dl = document.createElement('datalist'); dl.id = 'custnames'; document.body.appendChild(dl);
+  function fillList() { dl.textContent = ''; nameChoices().forEach(function (e) { var o = document.createElement('option'); o.value = e.v; o.label = (e.dup ? '重名 DUPLICATE NAME · ' : '') + (e.a || '没有地址 no address'); dl.appendChild(o); }); }
+  fillList();
   if (NAMES_SAVED) { var nm = document.getElementById('linkmsg'); nm.hidden = false; nm.textContent = '已保存 ' + NAMES_SAVED + ' 个客户名。Saved ' + NAMES_SAVED + ' customer names for quick entry.'; }
 
   form(); preview();
