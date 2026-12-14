@@ -101,15 +101,16 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
 .lb-box{font-size:38pt;white-space:nowrap;margin-top:0.04in;letter-spacing:-0.02em}
 .lb-box i{font-style:normal;font-size:0.55em;vertical-align:0.3em;padding:0 0.02em;font-weight:400}
 .rule{height:3.2px;margin:0.09in 0;display:block;width:100%}
-.lb-top{display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);column-gap:0.08in;align-items:stretch}
-/* top row: box count on the left, route stop in the black block so drivers load and find boxes by stop */
-.lb-bx{padding-top:0.02in;min-width:0}
-.lb-bx .lb-box{margin-top:0.03in;font-size:34pt;line-height:0.95;letter-spacing:-0.04em}
-.lb-pc{position:relative;margin:-0.14in -0.15in 0 0;padding:0.06in 0.13in 0.07in 0.08in;color:#fff;min-width:0}
-.lb-pc .blk{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.lb-pc>div{position:relative}
-.lb-pc .lb-rtv{margin-top:0.03in;font-size:34pt;line-height:0.95;letter-spacing:-0.04em;white-space:nowrap;overflow:hidden}
-.lb-pc.empty{color:#000;margin:0;border:1.5pt solid #000;padding:0.04in 0.07in;min-height:0.55in}
+.lb-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:0.08in}
+/* top row, no captions: box count white on black, route stop black on white (blank to write in), same size side by side */
+.lb-bx,.lb-rt{position:relative;height:0.62in;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 0.05in;overflow:hidden}
+.lb-bx{color:#fff}
+.lb-bx .blk{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.lb-bx>div{position:relative}
+.lb-rt{border:1.5pt solid #000}
+.lb-bx .lb-box,.lb-rt .lb-rtv{width:100%;margin:0;text-align:center;font-size:30pt;line-height:1;letter-spacing:-0.04em;white-space:nowrap;overflow:hidden}
+.lb-bx .lb-unit{font-size:6.5pt;letter-spacing:0.2em;text-transform:uppercase;margin-top:0.03in}
+.lb-rt .lb-rtv.two{white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1}
 /* invoice on its own line under the top row */
 .lb-invl{display:flex;align-items:baseline;gap:0.08in;margin-top:0.08in;min-width:0}
 .lb-invl .lb-k{flex:none}
@@ -158,7 +159,7 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
       <span class="right"><button class="ghost quiet" id="link" type="button">复制仓库链接 Copy crew link</button> <button class="ghost quiet" id="clear" type="button">清空 Clear all</button></span>
     </div>
     <p class="tip" id="linkmsg" hidden></p>
-    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>导入：在 QuickBooks 打开报表 "O&amp;K labels"，导出 Excel，拖到这里或点 导入，再选送货日期。所有内容都可以改。Import: in QuickBooks open the report "O&amp;K labels" (Reports, Custom reports), Export to Excel, then drop the file here or click Import and pick the delivery day. Everything stays editable. Importing the same day again keeps your edits; a new day starts a new list.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在右上角黑框里；不填就留空框，可以手写。Route: type the stop (for example J9 or Josh 9) and it prints large in the black box at the top right; left blank, the box stays empty to write in.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
+    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>导入：在 QuickBooks 打开报表 "O&amp;K labels"，导出 Excel，拖到这里或点 导入，再选送货日期。所有内容都可以改。Import: in QuickBooks open the report "O&amp;K labels" (Reports, Custom reports), Export to Excel, then drop the file here or click Import and pick the delivery day. Everything stays editable. Importing the same day again keeps your edits; a new day starts a new list.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在右上角的框里，箱数在左边黑框里；不填就留空框，可以手写。Route: type the stop (for example J9 or Josh 9) and it prints large in the box at the top right, next to the box count in black; left blank, the box stays empty to write in.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
   </div>
 
   <div class="sub"><h2>Preview</h2><div id="count"></div></div>
@@ -278,16 +279,16 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
     var side = el('div', 'lb-side'); side.appendChild(img(LOGO, 'lb-logo', 'Oyster & King'));
     var m = el('div', 'lb-main');
     var top = el('div', 'lb-top'), bw = el('div', 'lb-bx');
-    bw.appendChild(el('div', 'lb-k', bulk ? 'Boxes' : 'Box'));
+    bw.appendChild(img(BLK, 'blk'));
     var bx = el('div', 'lb-box fit');
     if (bulk) bx.textContent = String(n);
     else { bx.appendChild(document.createTextNode(String(k))); bx.appendChild(el('i', null, '/')); bx.appendChild(document.createTextNode(String(n))); }
     bw.appendChild(bx);
-    var pc = el('div', route ? 'lb-pc' : 'lb-pc empty');
-    if (route) pc.appendChild(img(BLK, 'blk'));
-    pc.appendChild(el('div', 'lb-k', 'Route'));
-    if (route) pc.appendChild(el('div', 'lb-rtv fit', route));
-    top.appendChild(bw); top.appendChild(pc); m.appendChild(top);
+    /* a big load shows the box total, so it says what the number is */
+    if (bulk) bw.appendChild(el('div', 'lb-unit', 'Boxes'));
+    var rt = el('div', 'lb-rt');
+    if (route) rt.appendChild(el('div', 'lb-rtv fit', route));
+    top.appendChild(bw); top.appendChild(rt); m.appendChild(top);
     var il = el('div', 'lb-invl'); il.appendChild(el('div', 'lb-k', 'Invoice')); il.appendChild(el('div', 'lb-num fit', facture)); m.appendChild(il);
     m.appendChild(img(RULE, 'rule'));
     m.appendChild(el('div', 'lb-cust', (d && d.pc ? '#' : '') + client));
@@ -315,8 +316,14 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
   function fitAll() {
     var i, e, s;
     var one = $sheets.querySelectorAll('.fit');
-    for (i = 0; i < one.length; i++) { e = one[i]; e.style.fontSize = ''; s = parseFloat(getComputedStyle(e).fontSize); var lo = e.classList.contains('lb-rtv') ? 9 : 14;
-      while (e.scrollWidth > e.clientWidth + 1 && s > lo) { s -= 1; e.style.fontSize = s + 'px'; } }
+    for (i = 0; i < one.length; i++) { e = one[i]; e.style.fontSize = ''; e.classList.remove('two'); s = parseFloat(getComputedStyle(e).fontSize); var lo = e.classList.contains('lb-rtv') ? 9 : 14;
+      while (e.scrollWidth > e.clientWidth + 1 && s > lo) { s -= 1; e.style.fontSize = s + 'px'; }
+      /* a long stop with a space (Josh 16.25) prints bigger on two lines */
+      if (e.classList.contains('lb-rtv') && s < 24 && /\s/.test(e.textContent.trim())) {
+        e.classList.add('two'); e.style.fontSize = ''; var t = parseFloat(getComputedStyle(e).fontSize), room = e.parentNode.clientHeight;
+        while ((e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > room + 1) && t > 9) { t -= 1; e.style.fontSize = t + 'px'; }
+        if (t <= s) { e.classList.remove('two'); e.style.fontSize = s + 'px'; }
+      } }
     var cs = $sheets.querySelectorAll('.lb-cust');
     for (i = 0; i < cs.length; i++) { e = cs[i]; e.style.fontSize = ''; s = parseFloat(getComputedStyle(e).fontSize);
       while ((e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) && s > 11) { s -= 1; e.style.fontSize = s + 'px'; } }
