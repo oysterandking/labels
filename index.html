@@ -114,12 +114,12 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
 .lb-x{border-top:0.6pt solid #000;margin-top:0.06in;padding-top:0.05in;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.025in 0.07in;font-size:7.6pt;line-height:1.1}
 .lb-x .k{font-size:6pt;letter-spacing:0.14em;padding-top:0.012in}
 .lb-x .v{overflow-wrap:anywhere}
-/* truffle box: last sticker of the order only, ordered grams plus a line to write the weighed grams */
-.lb-tr{flex:none;border:1pt solid #000;margin-top:0.06in;padding:0.05in 0.07in 0.06in;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.04in 0.07in;align-items:end;line-height:1.1}
-.lb-tr .k{font-size:6.5pt;letter-spacing:0.14em;padding-bottom:0.02in}
-.lb-tr .v{font-size:11pt;overflow-wrap:anywhere}
-.lb-tr .wl{display:flex;align-items:flex-end;gap:0.03in;font-size:8pt;font-weight:400}
-.lb-tr .w{flex:1;border-bottom:0.8pt solid #000;height:0.24in}
+/* truffle box: last sticker of the order only; the grams if typed, else a line for the crew to write them */
+.lb-tr{flex:none;border:2pt solid #000;margin-top:0.06in;padding:0.07in 0.09in;display:flex;align-items:flex-end;gap:0.09in;line-height:1.05}
+.lb-tr .k{flex:none;font-size:9pt;letter-spacing:0.12em;padding-bottom:0.03in}
+.lb-tr .v{min-width:0;font-size:16pt;overflow-wrap:anywhere}
+.lb-tr .wl{flex:1;min-width:0;display:flex;align-items:flex-end;gap:0.04in;font-size:12pt}
+.lb-tr .w{flex:1;border-bottom:1pt solid #000;height:0.3in}
 .lb-foot{grid-row:2;grid-column:1 / -1;border-top:0.6pt solid #000;margin-top:0.08in;padding-top:0.05in;font-size:6.2pt;font-weight:400;letter-spacing:0;text-align:center;white-space:nowrap}
 .lb-foot b{font-weight:700}
 
@@ -152,7 +152,7 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
       <span class="right"><button class="ghost quiet" id="link" type="button">复制仓库链接 Copy crew link</button> <button class="ghost quiet" id="clear" type="button">清空 Clear all</button></span>
     </div>
     <p class="tip" id="linkmsg" hidden></p>
-    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在标志上方。Route: type the stop (for example J9 or Josh 9) and it prints large above the logo.<br>松露：勾选 Truffle，知道克数就填上。这张订单的最后一张贴纸会印松露框，留一行手写称重克数，松露放在这一箱。Truffle: tick it and add the grams if you know them. The last sticker of that order gets a truffle box with a line to write the weighed grams; pack the truffle in that box.</p>
+    <p class="tip">箱数：10 箱以内每箱一张；超过 10 箱只打 4 张，写总箱数。Up to 10 boxes: one numbered label per box. Over 10: 4 stickers showing the total.<br>客户：输入几个字，从列表选客户，地址自动填上。Start typing a customer and pick the name from the list; the address fills in and prints on the label. Names used by two customers show the street, so pick by address. Tip: copy four columns from a spreadsheet (customer, invoice, boxes, address) and paste them into a Customer box. The lines fill themselves in. For NBNW and other buyers who ask for it, tap "+ Lot, PO, item" under an order. Left empty, nothing extra prints. Tick "# Private chef" to print a # before a private chef's name. Orders over 10 boxes print 4 stickers showing the box total, not one per box. Change the sticker count if a load needs more.<br>路线：在 Route 填司机站号（例如 J9），大字印在标志上方。Route: type the stop (for example J9 or Josh 9) and it prints large above the logo.<br>松露：勾选 Truffle。有克数就填上；不填就留一行让仓库手写克数。印在这张订单的最后一张贴纸上，松露放在这一箱。Truffle: tick it on the order. Type the grams if you have them; leave it blank and the crew writes the grams on the line. It prints on the last sticker of that order; pack the truffle in that box.</p>
   </div>
 
   <div class="sub"><h2>Preview</h2><div id="count"></div></div>
@@ -285,10 +285,9 @@ details ol{margin:10px 0 2px 20px}details li{margin-top:5px}
     m.appendChild(el('div', 'lb-gap'));
     if (truffle != null) {
       var tp = el('div', 'lb-tr'), g = String(truffle).trim();
-      var wline = function () { var w = el('div', 'wl'); w.appendChild(el('span', 'w')); w.appendChild(el('span', null, 'g')); return w; };
       tp.appendChild(el('div', 'k', 'TRUFFLE'));
-      if (g) { tp.appendChild(el('div', 'v', g)); tp.appendChild(el('div', 'k', 'ACTUAL')); tp.appendChild(wline()); }
-      else tp.appendChild(wline());
+      if (g) tp.appendChild(el('div', 'v', g));
+      else { var wl = el('div', 'wl'); wl.appendChild(el('span', 'w')); wl.appendChild(el('span', null, 'g')); tp.appendChild(wl); }
       m.appendChild(tp);
     }
     var x = el('div', 'lb-x'), any = false;
