@@ -267,6 +267,8 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
   function normAddr(t) {
     t = String(t || '').replace(/\s+/g, ' ').trim();
     t = t.replace(/\s*(DELIVERY INSTRUCTIONS|GATE ENTRY CODE|CHEF\b).*$/i, '');
+    /* notes typed after the postal code ("Lift: 1694", "Ideally deliver before noon") stay off the sticker */
+    t = t.replace(/^(.*?\b[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d\b).*$/, '$1');
     t = t.replace(/,?\s*(Canada|CAN|CA)\.?$/i, '').replace(/British Columbia/gi, 'BC');
     t = t.replace(/\s+,/g, ',').replace(/,(\S)/g, ', $1').replace(/,+\s*$/, '').trim();
     return t;
@@ -540,7 +542,7 @@ body.drop .card{outline:3px dashed var(--focus);outline-offset:4px}
       var o = byNum[num];
       if (!o) {
         /* a sub-customer prints as itself: "Harvest Union:Bar Gobo" is Bar Gobo; the [TAG] in front is dropped */
-        o = byNum[num] = { c: (cell(cCust) || groups[groups.length - 1] || '').split(':').pop().replace(/^\s*\[[^\]]*\]\s*(-\s*)?/, '').trim(), f: num, a: cell(cShip) || cell(cBill), dt: isoDay(cell(cDate)), n: 0, tr: [], ln: 0 };
+        o = byNum[num] = { c: (cell(cCust) || groups[groups.length - 1] || '').split(':').pop().replace(/^\s*\[[^\]]*\]\s*(-\s*)?/, '').replace(/^\s*-+\s*$/, '').trim(), f: num, a: cell(cShip) || cell(cBill), dt: isoDay(cell(cDate)), n: 0, tr: [], ln: 0 };
         list.push(o);
       }
       if (NONCASE.test(name) || ONELB.test(name) || PERLB.test(cell(cDesc))) { o.n += 1; if (TRUF.test(name)) o.tr.push((Math.round(qty * 10) / 10) + ' g'); }
